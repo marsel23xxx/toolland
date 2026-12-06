@@ -68,7 +68,7 @@ services:
   # Word/Excel/PowerPoint ke PDF. Hanya di jaringan internal, tidak dibuka ke internet.
   # Varian -libreoffice: tanpa Chromium, karena PRD hanya butuh konversi Office.
   gotenberg:
-    image: gotenberg/gotenberg:8-libreoffice
+    image: gotenberg/gotenberg:9-libreoffice
     command:
       - gotenberg
       - --api-timeout=60s
