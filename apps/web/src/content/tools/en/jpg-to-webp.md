@@ -20,7 +20,7 @@ faq:
     a: 'Quality 75–85 suits websites and social media. Use 60–70 when file size matters more.'
   - q: 'Can every device open WebP?'
     a: 'All modern browsers, Android, iPhone (iOS 14+), and Windows 10/11 open WebP. For older software, keep a JPG copy too.'
-related: ['png-to-webp', 'compress-image', 'webp-to-jpg']
+related: ['image-converter', 'png-to-webp', 'compress-image', 'webp-to-jpg']
 ---
 
 ## Why convert JPG to WebP?

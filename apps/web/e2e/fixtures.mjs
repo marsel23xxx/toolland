@@ -32,6 +32,13 @@ export async function makeFixtures() {
     fs.copyFileSync(path.join(HERE, 'fixtures', f), path.join(dir, f));
   const jpg = fs.readFileSync(path.join(dir, 'foto.jpg'));
   for (let i = 1; i <= 6; i++) fs.writeFileSync(path.join(dir, `batch-${i}.jpg`), jpg);
+  // SVG tanpa width/height (hanya viewBox) dengan header XML panjang, seperti hasil Inkscape.
+  fs.writeFileSync(
+    path.join(dir, 'ikon.svg'),
+    '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<!-- ikon uji Toolland -->\n' +
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' +
+      '<rect width="24" height="24" fill="#2563eb"/><circle cx="12" cy="12" r="6" fill="#fff"/></svg>',
+  );
   fs.writeFileSync(
     path.join(dir, 'putar-90.jpg'),
     withOrientation(fs.readFileSync(path.join(dir, 'kecil.jpg')), 6),

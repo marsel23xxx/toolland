@@ -20,7 +20,7 @@ faq:
     a: 'Usually yes, because AVIF is much more efficient than JPG. That is expected and the image quality is preserved.'
   - q: 'Are my images uploaded to a server?'
     a: 'No. Conversion runs in your browser with WebAssembly, so your images never leave your device.'
-related: ['jpg-to-avif', 'webp-to-jpg', 'heic-to-jpg']
+related: ['image-converter', 'jpg-to-avif', 'webp-to-jpg', 'heic-to-jpg']
 ---
 
 ## Open AVIF images anywhere

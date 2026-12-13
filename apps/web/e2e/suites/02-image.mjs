@@ -203,6 +203,120 @@ export const tests = [
     },
   })),
   {
+    name: 'Konversi Gambar: JPG ke GIF, BMP, lalu TIFF dengan Terapkan',
+    path: '/tools/konversi-gambar',
+    async run(h) {
+      await h.click('GIF');
+      await h.upload('kecil.jpg');
+      let [c] = await h.results(1);
+      expect(c.includes('kecil.gif 800×600'), c);
+      const gif = await h.download('kecil.gif');
+      expect(
+        gif.subarray(0, 6).toString('latin1') === 'GIF89a',
+        gif.subarray(0, 6).toString('hex'),
+      );
+
+      await h.click('BMP');
+      await h.click('Terapkan ke semua file');
+      [c] = await h.results(1);
+      expect(c.includes('kecil.bmp 800×600'), c);
+      const bmp = await h.download('kecil.bmp');
+      expect(bmp.subarray(0, 2).toString('latin1') === 'BM' && bmp.readInt32LE(18) === 800, 'BMP');
+
+      await h.click('TIFF');
+      await h.click('Terapkan ke semua file');
+      [c] = await h.results(1);
+      expect(c.includes('kecil.tif 800×600'), c);
+      const tif = await h.download('kecil.tif');
+      expect(tif.subarray(0, 4).toString('latin1') === 'II*\0', tif.subarray(0, 4).toString('hex'));
+      return [`GIF ${gif.length} B, BMP ${bmp.length} B, TIFF ${tif.length} B`];
+    },
+  },
+  {
+    name: 'Konversi Gambar: PNG transparan ke favicon ICO multi-ukuran',
+    path: '/tools/konversi-gambar',
+    async run(h) {
+      await h.click('ICO');
+      await h.page.click('[data-ico-size="64"]');
+      await h.upload('transparan.png');
+      const [c] = await h.results(1);
+      expect(c.includes('transparan.ico 256×256'), c);
+      const ico = await h.download('transparan.ico');
+      expect(ico.readUInt16LE(0) === 0 && ico.readUInt16LE(2) === 1, 'header ICO');
+      const sizes = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => ico[6 + i * 16] || 256);
+      expect(sizes.join(',') === '16,32,48,64,256', `ukuran ikon ${sizes}`);
+      // Setiap ikon berisi PNG yang valid.
+      const first = ico.readUInt32LE(6 + 12);
+      expect(ico.subarray(first + 1, first + 4).toString('latin1') === 'PNG', 'isi ikon bukan PNG');
+    },
+  },
+  {
+    name: 'Konversi Gambar: SVG digambar ulang tajam ke PNG 512 px',
+    path: '/tools/konversi-gambar',
+    async run(h) {
+      await h.click('PNG');
+      await h.page.select('#cv-resize', 'box');
+      await h.page.waitForSelector('#cv-width');
+      await h.type('#cv-width', '512');
+      await h.upload('ikon.svg');
+      const [c] = await h.results(1);
+      expect(c.includes('ikon.png 512×512'), c);
+      const png = await h.download('ikon.png');
+      expect(png.readUInt32BE(16) === 512 && png.readUInt32BE(20) === 512, 'ukuran IHDR');
+    },
+  },
+  {
+    name: 'Konversi Gambar: SVG skala 300% tidak diperbesar dua kali',
+    path: '/tools/konversi-gambar',
+    async run(h) {
+      await h.click('PNG');
+      await h.page.select('#cv-resize', 'scale');
+      await h.page.waitForSelector('#cv-percent');
+      await h.type('#cv-percent', '300');
+      await h.upload('ikon.svg');
+      const [c] = await h.results(1);
+      expect(c.includes('ikon.png 72×72'), c);
+    },
+  },
+  {
+    name: 'Kompres Gambar: GIF tetap menjadi JPG (sama seperti sebelumnya)',
+    path: '/tools/kompres-gambar',
+    async run(h) {
+      await h.upload('kartun.gif');
+      const [c] = await h.results(1);
+      expect(c.includes('kartun-kecil.jpg 200×150'), c);
+    },
+  },
+  {
+    name: 'Konversi Gambar: TIFF LZW dan TIFF scan CCITT G4 ke JPG',
+    path: '/tools/konversi-gambar',
+    async run(h) {
+      await h.upload('scan.tif', 'scan-g4.tif');
+      const cards = await h.results(2);
+      expect(
+        cards.some((c) => c.includes('scan.jpg 200×150')),
+        cards.join(' | '),
+      );
+      expect(
+        cards.some((c) => c.includes('scan-g4.jpg 400×300')),
+        cards.join(' | '),
+      );
+    },
+  },
+  {
+    name: 'Konversi Gambar: ubah ukuran 25% sekaligus konversi ke WebP',
+    path: '/tools/konversi-gambar',
+    async run(h) {
+      await h.click('WebP');
+      await h.page.select('#cv-resize', 'scale');
+      await h.page.waitForSelector('#cv-percent');
+      await h.type('#cv-percent', '25');
+      await h.upload('foto.jpg');
+      const [c] = await h.results(1);
+      expect(c.includes('foto.webp 400×300'), c);
+    },
+  },
+  {
     name: 'kotak upload: tempel (Ctrl+V) dan tarik-lepas',
     path: '/tools/kompres-gambar',
     async run(h) {

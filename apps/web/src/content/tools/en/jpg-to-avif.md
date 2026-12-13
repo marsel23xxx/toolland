@@ -20,7 +20,7 @@ faq:
     a: 'Chrome, Edge, Firefox, and Safari 16+ support AVIF. On websites, provide a WebP or JPG fallback for older browsers.'
   - q: 'Are my images uploaded to a server?'
     a: 'No. Conversion runs in your browser with WebAssembly, so your images never leave your device.'
-related: ['avif-to-jpg', 'jpg-to-webp', 'compress-image']
+related: ['image-converter', 'avif-to-jpg', 'jpg-to-webp', 'compress-image']
 ---
 
 ## AVIF for the fastest websites

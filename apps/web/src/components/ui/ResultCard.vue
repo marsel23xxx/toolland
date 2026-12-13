@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Satu file dalam batch: pratinjau, ukuran sebelum/sesudah, status, dan tombol unduh. */
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import IconImage from '~icons/lucide/image';
 import IconX from '~icons/lucide/x';
 import type { Messages } from '../../i18n';
@@ -10,6 +10,13 @@ import ProgressBar from './ProgressBar.vue';
 
 const props = defineProps<{ item: BatchItem; m: Messages<'image'> }>();
 const emit = defineEmits<{ remove: []; downloaded: [] }>();
+
+// Sebagian format (TIFF di Chrome/Firefox) tidak bisa ditampilkan browser: tampilkan ikon saja.
+const broken = ref(false);
+watch(
+  () => props.item.result?.url,
+  () => (broken.value = false),
+);
 
 const change = computed(() => {
   const r = props.item.result;
@@ -37,11 +44,12 @@ const errorText = computed(() => {
       class="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800"
     >
       <img
-        v-if="item.result"
+        v-if="item.result && !broken"
         :src="item.result.url"
         alt=""
         class="size-full object-cover"
         loading="lazy"
+        @error="broken = true"
       />
       <IconImage v-else class="size-6 text-slate-400" aria-hidden="true" />
     </div>

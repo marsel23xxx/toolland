@@ -19,7 +19,7 @@ faq:
     a: 'Pilih PNG untuk logo, ikon, tangkapan layar, dan gambar transparan, atau bila gambar akan diedit ulang di aplikasi desain.'
   - q: 'Apakah file saya aman?'
     a: 'Ya. Semua proses berjalan di browser, tanpa upload ke server.'
-related: ['webp-ke-jpg', 'png-ke-webp', 'kompres-gambar']
+related: ['konversi-gambar', 'webp-ke-jpg', 'png-ke-webp', 'kompres-gambar']
 ---
 
 ## WebP ke PNG untuk desain

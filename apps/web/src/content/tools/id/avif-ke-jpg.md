@@ -19,7 +19,7 @@ faq:
     a: 'Biasanya ya, karena AVIF jauh lebih efisien daripada JPG. Itu wajar dan kualitas gambar tetap terjaga.'
   - q: 'Apakah file saya aman?'
     a: 'Ya. File dikonversi di browser kamu dan tidak dikirim ke server.'
-related: ['jpg-ke-avif', 'webp-ke-jpg', 'heic-ke-jpg']
+related: ['konversi-gambar', 'jpg-ke-avif', 'webp-ke-jpg', 'heic-ke-jpg']
 ---
 
 ## Membuka gambar AVIF di mana saja

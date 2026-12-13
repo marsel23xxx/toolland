@@ -20,7 +20,7 @@ faq:
     a: 'At quality 85 or higher the difference is practically invisible. Use 95 if the image will be printed or edited.'
   - q: 'Are my images uploaded to a server?'
     a: 'No. Conversion runs in your browser with WebAssembly, so your images never leave your device.'
-related: ['webp-to-png', 'jpg-to-webp', 'compress-image']
+related: ['image-converter', 'webp-to-png', 'jpg-to-webp', 'compress-image']
 ---
 
 ## When WebP will not open

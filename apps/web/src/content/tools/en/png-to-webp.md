@@ -20,7 +20,7 @@ faq:
     a: 'No. Conversion runs in your browser with WebAssembly, so your images never leave your device.'
   - q: 'When should I keep PNG?'
     a: 'When the image will be edited again or used in software that does not support WebP. For display on websites, WebP is almost always better.'
-related: ['jpg-to-webp', 'webp-to-png', 'compress-image']
+related: ['image-converter', 'jpg-to-webp', 'webp-to-png', 'compress-image']
 ---
 
 ## Lighter PNGs for the web

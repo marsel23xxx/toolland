@@ -20,7 +20,7 @@ faq:
     a: 'For logos, icons, screenshots, transparent images, or anything you will edit in a design app.'
   - q: 'Are my images uploaded to a server?'
     a: 'No. Conversion runs in your browser with WebAssembly, so your images never leave your device.'
-related: ['webp-to-jpg', 'png-to-webp', 'compress-image']
+related: ['image-converter', 'webp-to-jpg', 'png-to-webp', 'compress-image']
 ---
 
 ## WebP to PNG for design work

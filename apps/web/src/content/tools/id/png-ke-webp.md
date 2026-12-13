@@ -19,7 +19,7 @@ faq:
     a: 'File diproses sepenuhnya di browser. Tidak ada yang diunggah atau disimpan di server.'
   - q: 'Kapan sebaiknya tetap memakai PNG?'
     a: 'Bila gambar akan diedit ulang atau dipakai di program yang belum mendukung WebP. Untuk tampilan di website, WebP hampir selalu lebih baik.'
-related: ['jpg-ke-webp', 'webp-ke-png', 'kompres-gambar']
+related: ['konversi-gambar', 'jpg-ke-webp', 'webp-ke-png', 'kompres-gambar']
 ---
 
 ## PNG yang lebih ringan untuk website

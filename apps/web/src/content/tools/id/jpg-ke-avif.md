@@ -19,7 +19,7 @@ faq:
     a: 'Chrome, Edge, Firefox, dan Safari 16 ke atas sudah mendukung AVIF. Untuk website, sediakan cadangan WebP atau JPG bagi browser lama.'
   - q: 'Apakah foto saya diunggah?'
     a: 'Tidak. Encoder AVIF berjalan sebagai WebAssembly di browser kamu.'
-related: ['avif-ke-jpg', 'jpg-ke-webp', 'kompres-gambar']
+related: ['konversi-gambar', 'avif-ke-jpg', 'jpg-ke-webp', 'kompres-gambar']
 ---
 
 ## AVIF untuk website tercepat

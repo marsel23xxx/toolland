@@ -19,7 +19,7 @@ faq:
     a: 'Dengan kualitas 85 ke atas, perbedaannya praktis tidak terlihat. Gunakan 95 bila gambar akan dicetak atau diedit lagi.'
   - q: 'Apakah gambar saya diunggah?'
     a: 'Tidak. Konversi berjalan di browser kamu dan file tidak meninggalkan perangkat.'
-related: ['webp-ke-png', 'jpg-ke-webp', 'kompres-gambar']
+related: ['konversi-gambar', 'webp-ke-png', 'jpg-ke-webp', 'kompres-gambar']
 ---
 
 ## Saat WebP tidak bisa dibuka

@@ -8,7 +8,7 @@ memproses file langsung di perangkat pengguna; file tidak pernah disimpan.
 
 | Kategori  | Tools                                                                                                    | Diproses di |
 | --------- | -------------------------------------------------------------------------------------------------------- | ----------- |
-| Gambar    | konversi JPG/PNG/WebP/AVIF/HEIC, kompres | browser     |
+| Gambar    | konversi JPG/PNG/WebP/AVIF/GIF/BMP/TIFF/ICO (masuk juga HEIC dan SVG) sambil ubah ukuran, kompres | browser     |
 | Gambar AI | hapus background (ISNet, WebGPU/WASM) | browser     |
 | PDF       | gabung, pisah, kompres cepat, PDF ke JPG, JPG ke PDF, buat tanda tangan, watermark, nomor halaman            | browser     |
 | PDF       | Word/Excel/PowerPoint ke PDF (Gotenberg), ODT ke DOCX (LibreOffice), PDF ke Word (pdf2docx), kompres PDF maksimal (Ghostscript), maks 15 MB | server      |

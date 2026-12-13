@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, reactive, ref } from 'vue';
-import { MIME, outputName } from './format';
+import { isSvg, MIME, outputName } from './format';
 import { CancelledError, ImagePool } from './pool';
 import type { ImageJob } from './types';
 
@@ -43,8 +43,17 @@ export function useImageBatch(options: { suffix?: string } = {}) {
     const start = performance.now();
     try {
       // Objek reaktif Vue (Proxy) tidak bisa dikirim ke worker; kirim salinan biasa.
-      const plain = JSON.parse(JSON.stringify(job)) as ImageJob;
-      const r = await pool.run((api) => api.process(item.file, plain));
+      let plain = JSON.parse(JSON.stringify(job)) as ImageJob;
+      // SVG tidak bisa dibaca worker: gambar dulu di sini pada ukuran yang dibutuhkan.
+      let source: File = item.file;
+      const head = new Uint8Array(await item.file.slice(0, 256).arrayBuffer());
+      if (isSvg(item.file, head)) {
+        const svg = await import('./svg');
+        source = await svg.rasterizeSvg(item.file, plain);
+        plain = svg.svgWorkerJob(plain);
+      }
+      if (gen !== generation) return;
+      const r = await pool.run((api) => api.process(source, plain));
       if (gen !== generation) return;
       revoke(item);
       const blob = new Blob([r.buffer], { type: MIME[r.format] });

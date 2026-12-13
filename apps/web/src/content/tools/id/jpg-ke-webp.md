@@ -21,7 +21,7 @@ faq:
     a: 'Semua browser modern, Android, iPhone (iOS 14 ke atas), dan Windows 10/11 bisa membuka WebP. Untuk program lama, simpan juga versi JPG.'
   - q: 'Berapa banyak foto yang bisa dikonversi sekaligus?'
     a: 'Tidak ada batas jumlah. Foto diproses paralel sesuai jumlah core prosesor, maksimal 4 sekaligus.'
-related: ['png-ke-webp', 'kompres-gambar', 'webp-ke-jpg']
+related: ['konversi-gambar', 'png-ke-webp', 'kompres-gambar', 'webp-ke-jpg']
 ---
 
 ## Kenapa mengubah JPG ke WebP?
