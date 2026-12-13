@@ -395,6 +395,42 @@ impl Meet {
 mod tests {
     use super::*;
 
+    /// Muatan RUSTSEC-2026-0650: kunci "$serde_json::private::RawValue" bersarang di dalam string
+    /// ber-escape melewati batas kedalaman 128 milik serde_json.
+    fn rawvalue_payload(layers: usize) -> String {
+        let mut nested = "1".to_string();
+        for _ in 0..layers {
+            let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120))
+                .replace('\\', "\\u005c")
+                .replace('"', "\\u0022");
+            nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+        }
+        nested
+    }
+
+    /// Pesan signaling dari internet (maksimal 64 KB) tidak boleh membuat stack overflow:
+    /// dengan panic = "abort", seluruh API akan mati. Butuh serde_json >= 1.0.157.
+    #[test]
+    fn pesan_rawvalue_bersarang_tidak_crash() {
+        let layers = (1..)
+            .take_while(|&n| rawvalue_payload(n).len() + 40 <= MAX_TEST_MESSAGE)
+            .last()
+            .unwrap();
+        let msg = format!(
+            r#"{{"t":"signal","to":1,"data":{}}}"#,
+            rawvalue_payload(layers)
+        );
+        // Stack 2 MB seperti thread worker Tokio.
+        let ok = std::thread::Builder::new()
+            .stack_size(2 * 1024 * 1024)
+            .spawn(move || serde_json::from_str::<In>(&msg).map(|_| ()).map_err(|_| ()))
+            .unwrap()
+            .join();
+        assert!(ok.is_ok(), "parser crash pada {layers} lapis");
+    }
+
+    const MAX_TEST_MESSAGE: usize = 64 * 1024;
+
     fn peer(meet: &Meet) -> (u64, Tx, mpsc::Receiver<Out>) {
         let (tx, rx) = mpsc::channel(32);
         (meet.new_id(), tx, rx)

@@ -125,6 +125,13 @@ pelanggaran CSP.
 Aturan versi dependensi: hanya pakai versi paket npm/crate yang dirilis **minimal 2 minggu**
 sebelumnya.
 
+Pengecualian hanya untuk perbaikan keamanan yang celahnya bisa dijangkau dari internet, dan
+harus dicatat di sini:
+
+| Tanggal    | Paket                          | Alasan                                                                                                                                                                                                                       |
+| ---------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-13 | serde_json 1.0.157 (rilis 7 Des) | RUSTSEC-2026-0650: satu pesan WebSocket Rapat Online ≤ 64 KB membuat stack overflow dan mematikan seluruh API (`panic = "abort"`). Dibuktikan tes `pesan_rawvalue_bersarang_tidak_crash` di `services/meet.rs`. |
+
 ## 4. Cara deployment
 
 ### Alur otomatis
