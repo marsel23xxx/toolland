@@ -77,6 +77,7 @@ pub fn app(state: AppState) -> Router {
         meet_governor.limiter().clone(),
     ];
     let meet = state.meet.clone();
+    let remote = state.remote.clone();
     // Bersihkan catatan IP lama agar memori tidak tumbuh.
     if tokio::runtime::Handle::try_current().is_ok() {
         tokio::spawn(async move {
@@ -87,6 +88,7 @@ pub fn app(state: AppState) -> Router {
                     l.retain_recent();
                 }
                 meet.sweep();
+                remote.sweep();
             }
         });
     }
@@ -112,6 +114,7 @@ pub fn app(state: AppState) -> Router {
 
     let meet = Router::new()
         .route("/meet", get(routes::meet::handler))
+        .route("/remote", get(routes::remote::handler))
         .layer(GovernorLayer::new(Arc::new(meet_governor)));
 
     let v1 = Router::new()

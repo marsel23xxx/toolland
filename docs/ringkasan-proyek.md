@@ -52,6 +52,7 @@ toolland/
 │   │   │   │   ├── diagram/ Editor Diagram (maxGraph, stencil, .drawio, PDF, template)
 │   │   │   │   ├── thesis/  Tool skripsi (format, sampel, tabel statistik, validitas, pustaka)
 │   │   │   │   ├── meet/    Rapat Online (signaling, WebRTC mesh, blur latar)
+│   │   │   │   ├── remote/  Remote Desktop (signaling kode 9 digit, WebRTC 1-ke-1, kirim file)
 │   │   │   │   └── …        pdf, image, media, templates, personality, dll.
 │   │   │   ├── i18n/        Teks antarmuka id.json dan en.json (kunci harus sama)
 │   │   │   ├── layouts/, styles/, workers/, assets/
@@ -69,7 +70,7 @@ toolland/
 │   ├── scripts/             activate-release.sh, rollback.sh, reload-web.sh
 │   ├── logrotate/, monitoring/
 │   └── DEPLOY.md            Penyiapan VPS, secret GitHub, keamanan server
-├── docs/                    Dokumen proyek (roadmap Edit Video, roadmap Editor Diagram, ini)
+├── docs/                    Dokumen proyek (roadmap Edit Video, Editor Diagram, Remote Desktop, ini)
 ├── .github/workflows/       ci.yml dan deploy.yml
 ├── package.json, pnpm-workspace.yaml, eslint.config.js
 └── Cargo.toml, rust-toolchain.toml
@@ -121,6 +122,12 @@ Suite e2e bisa dipilih dengan nama tanpa nomor urut: `text`, `image`, `pdf`, `ai
 `server`, `en`, `pages`, `templates`. Tanpa argumen, semua suite dijalankan. Suite `en` dan
 `pages` membuka setiap halaman dan gagal bila ada error console, hydration mismatch, atau
 pelanggaran CSP.
+
+Untuk menjalankan satu tes saja, saring dengan nama tesnya, misalnya
+`E2E_GREP=remote node e2e/run.mjs server`. Tes WebSocket (Rapat Online, Remote Desktop) butuh API
+yang berjalan dan `TOOLLAND_API_URL=http://127.0.0.1:8082`; tanpa variabel itu tesnya dilewati.
+Di laptop, jalankan API dengan `TOOLLAND_TMP` yang bisa ditulis (misalnya
+`TOOLLAND_TMP=/tmp/toolland cargo run -p toolland-api`), karena bawaannya `/run/tools`.
 
 Aturan versi dependensi: hanya pakai versi paket npm/crate yang dirilis **minimal 2 minggu**
 sebelumnya.
@@ -201,9 +208,18 @@ tidak ada error di console.
   ```sh
   scp -P 2222 infra/nginx/host/toolland.conf <user>@<IP-VPS>:/tmp/
   # di VPS, sebagai root:
+  cp /etc/nginx/sites-available/toolland.conf /etc/nginx/sites-available/toolland.conf.bak
   cp /tmp/toolland.conf /etc/nginx/sites-available/toolland.conf
   nginx -t && systemctl reload nginx
+  # bila nginx -t gagal: kembalikan .bak, jangan reload
   ```
+
+  Riwayat: location WebSocket `^/api/tools/v1/(meet|remote)$` (Remote Desktop) disalin
+  13 Desember 2026.
+
+- **TURN server (coturn)** untuk Remote Desktop dan Rapat Online belum dipasang; saat ini hanya
+  STUN. Rencana dan risikonya (subdomain TURN harus DNS-only sehingga IP VPS terlihat) ada di
+  [roadmap-remote-desktop.md](roadmap-remote-desktop.md).
 
 - **Secret, file `.env` di VPS, sertifikat Cloudflare, dan pengaturan Cloudflare** diatur
   langsung oleh pemilik server. Private key tidak pernah ditaruh di repo atau dikirim lewat chat;
@@ -303,4 +319,6 @@ Dependabot rutin membuka PR pembaruan paket. Sebelum merge:
 - [docs/roadmap-editor-diagram.md](roadmap-editor-diagram.md): tahap dan catatan teknis Editor
   Diagram.
 - [docs/roadmap-edit-video.md](roadmap-edit-video.md): roadmap Edit Video.
+- [docs/roadmap-remote-desktop.md](roadmap-remote-desktop.md): tahap Remote Desktop (web, TURN,
+  agent), batasan teknis, dan prinsip keamanan.
 - [README.md](../README.md): perintah pengembangan dan aset vendor.

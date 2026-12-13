@@ -1,0 +1,9 @@
+---
+import RemoteDesktop from '../../components/tools/RemoteDesktop.vue';
+import ToolPage from '../../components/ui/ToolPage.astro';
+import { toolMessages } from '../../i18n';
+---
+
+<ToolPage slug="remote-desktop">
+  <RemoteDesktop client:visible m={toolMessages('id', 'remote')} locale="id" />
+</ToolPage>

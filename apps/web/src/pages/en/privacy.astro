@@ -69,9 +69,36 @@ import { SITE } from '../../lib/site';
     <h2>Video Editor and microphone</h2>
     <p>
       The Video Editor runs entirely in your browser: videos, photos, music, and .ayu project files
-      are never sent to the server. Only this page may ask for microphone access, and only when you
-      press Record narration. Recordings stay in browser memory while the editor is open, and go
-      into the video or .ayu file that you download yourself.
+      are never sent to the server. The Video Editor only asks for microphone access when you press
+      Record narration. Recordings stay in browser memory while the editor is open, and go into the
+      video or .ayu file that you download yourself.
+    </p>
+
+    <h2>Remote Desktop</h2>
+    <p>
+      In Remote Desktop, screen video, audio, chat, and files go directly between browsers
+      (peer-to-peer) and are encrypted. Their content never passes through or is stored on
+      Toolland's server. The server only connects both sides:
+    </p>
+    <ul>
+      <li>
+        The 9-digit code and the viewer's name are kept in server RAM only while the session runs
+        (12 hours at most), then deleted. Codes and names are not logged.
+      </li>
+      <li>
+        To prevent code guessing, IP addresses that enter a wrong code are kept in RAM for at most
+        10 minutes, then deleted.
+      </li>
+      <li>
+        So both browsers can find each other, your browser contacts public STUN servers (Cloudflare
+        and Google), which see your IP address. The other person's browser also sees your IP
+        address, as in every peer-to-peer video call.
+      </li>
+    </ul>
+    <p>
+      Remote Desktop is used at your own will and risk. Never share your screen or code with someone
+      you do not know, especially someone who contacted you first. Toolland and the site owner are
+      not responsible for fraud, losses, or misuse by users or third parties through this tool.
     </p>
 
     <h2>Server logs</h2>
@@ -123,6 +150,6 @@ import { SITE } from '../../lib/site';
       Privacy questions or security reports can be sent through the
       <a href={`${SITE.repo}/security`}>Security page on GitHub</a>.
     </p>
-    <p class="text-sm">Last updated: November 10, 2026.</p>
+    <p class="text-sm">Last updated: December 13, 2026.</p>
   </div>
 </BaseLayout>

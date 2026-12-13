@@ -594,7 +594,11 @@ mod meet_ws {
     }
 
     async fn connect(addr: SocketAddr) -> Ws {
-        tokio_tungstenite::connect_async(format!("ws://{addr}/api/tools/v1/meet"))
+        connect_to(addr, "meet").await
+    }
+
+    async fn connect_to(addr: SocketAddr, path: &str) -> Ws {
+        tokio_tungstenite::connect_async(format!("ws://{addr}/api/tools/v1/{path}"))
             .await
             .unwrap()
             .0
@@ -688,5 +692,54 @@ mod meet_ws {
         req.headers_mut()
             .insert("origin", "https://jahat.example".parse().unwrap());
         assert!(tokio_tungstenite::connect_async(req).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn remote_desktop_kode_persetujuan_dan_signal() {
+        let addr = serve().await;
+        let mut host = connect_to(addr, "remote").await;
+        send(&mut host, json!({"t": "host"})).await;
+        let c = next(&mut host).await;
+        assert_eq!(c["t"], "code");
+        let code = c["code"].as_str().unwrap().to_owned();
+        assert_eq!(code.len(), 9);
+
+        // Kode salah ditolak.
+        let mut salah = connect_to(addr, "remote").await;
+        let wrong = if code == "123456789" {
+            "987654321"
+        } else {
+            "123456789"
+        };
+        send(&mut salah, json!({"t": "join", "code": wrong, "name": "X"})).await;
+        assert_eq!(next(&mut salah).await["reason"], "not-found");
+
+        let mut viewer = connect_to(addr, "remote").await;
+        send(
+            &mut viewer,
+            json!({"t": "join", "code": code, "name": "Budi"}),
+        )
+        .await;
+        assert_eq!(next(&mut viewer).await["t"], "waiting");
+        let req = next(&mut host).await;
+        assert_eq!(
+            (req["t"].as_str(), req["name"].as_str()),
+            (Some("request"), Some("Budi"))
+        );
+
+        send(&mut host, json!({"t": "accept"})).await;
+        assert_eq!(next(&mut viewer).await["t"], "accepted");
+        assert_eq!(next(&mut host).await["t"], "viewer-joined");
+
+        send(&mut host, json!({"t": "signal", "data": {"x": 1}})).await;
+        let s = next(&mut viewer).await;
+        assert_eq!(
+            (s["t"].as_str(), s["data"]["x"].as_i64()),
+            (Some("signal"), Some(1))
+        );
+
+        // Pemilik menutup halaman: penonton ikut diputus.
+        host.close(None).await.unwrap();
+        assert_eq!(next(&mut viewer).await["reason"], "ended");
     }
 }

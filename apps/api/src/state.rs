@@ -5,7 +5,7 @@ use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use crate::{
     config::Config,
     error::{ApiError, ApiResult},
-    services::{meet::Meet, rdap::Rdap, site_scan::Scanner},
+    services::{meet::Meet, rdap::Rdap, remote::Remote, site_scan::Scanner},
 };
 
 #[derive(Clone)]
@@ -24,6 +24,8 @@ pub struct AppState {
     pub scanner: Arc<Scanner>,
     /// Room Rapat Video (signaling) di memori.
     pub meet: Arc<Meet>,
+    /// Sesi Remote Desktop (signaling) di memori.
+    pub remote: Arc<Remote>,
 }
 
 impl AppState {
@@ -38,6 +40,12 @@ impl AppState {
             rdap: Arc::new(Rdap::new(cfg.rdap_bootstrap_url.clone())?),
             scanner: Arc::new(Scanner::new(cfg.doh_url.clone(), cfg.scan_concurrency)?),
             meet: Arc::new(Meet::new(
+                cfg.meet_max_rooms,
+                cfg.meet_per_ip,
+                cfg.ice_servers.clone(),
+            )),
+            // Memakai batas yang sama dengan Rapat Video.
+            remote: Arc::new(Remote::new(
                 cfg.meet_max_rooms,
                 cfg.meet_per_ip,
                 cfg.ice_servers.clone(),

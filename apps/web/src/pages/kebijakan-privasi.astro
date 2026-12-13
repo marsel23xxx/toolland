@@ -71,9 +71,37 @@ import { SITE } from '../lib/site';
     <h2>Edit Video dan mikrofon</h2>
     <p>
       Edit Video berjalan seluruhnya di browsermu: video, foto, musik, dan file proyek .ayu tidak
-      pernah dikirim ke server. Hanya halaman ini yang boleh meminta izin mikrofon, dan itu pun
-      hanya saat kamu menekan Rekam narasi. Rekaman disimpan di memori browser selama editor
-      terbuka, lalu ikut ke file video atau file .ayu yang kamu unduh sendiri.
+      pernah dikirim ke server. Edit Video hanya meminta izin mikrofon saat kamu menekan Rekam
+      narasi. Rekaman disimpan di memori browser selama editor terbuka, lalu ikut ke file video atau
+      file .ayu yang kamu unduh sendiri.
+    </p>
+
+    <h2>Remote Desktop</h2>
+    <p>
+      Gambar layar, suara, chat, dan file di Remote Desktop dikirim langsung antar-browser
+      (peer-to-peer) dan terenkripsi. Isinya tidak melewati dan tidak disimpan di server Toolland.
+      Server hanya mempertemukan kedua pihak:
+    </p>
+    <ul>
+      <li>
+        Kode 9 digit dan nama penonton disimpan di RAM server hanya selama sesi berjalan (paling
+        lama 12 jam), lalu terhapus. Kode dan nama tidak dicatat di log.
+      </li>
+      <li>
+        Untuk mencegah tebak-tebakan kode, alamat IP yang salah memasukkan kode dicatat di RAM
+        paling lama 10 menit, lalu terhapus.
+      </li>
+      <li>
+        Agar kedua browser bisa saling menemukan, browsermu menghubungi server STUN publik
+        (Cloudflare dan Google), yang melihat alamat IP-mu. Browser lawan bicaramu juga melihat
+        alamat IP-mu, seperti pada semua panggilan video peer-to-peer.
+      </li>
+    </ul>
+    <p>
+      Remote Desktop dipakai atas kehendak dan risiko pengguna sendiri. Jangan pernah membagikan
+      layar atau kode kepada orang yang tidak kamu kenal, apalagi yang menghubungimu lebih dulu.
+      Toolland dan pemilik situs tidak bertanggung jawab atas penipuan, kerugian, atau
+      penyalahgunaan yang dilakukan pengguna atau pihak lain melalui tool ini.
     </p>
 
     <h2>Log server</h2>
@@ -126,6 +154,6 @@ import { SITE } from '../lib/site';
       Pertanyaan tentang privasi atau laporan celah keamanan bisa dikirim lewat
       <a href={`${SITE.repo}/security`}>halaman Security di GitHub</a>.
     </p>
-    <p class="text-sm">Terakhir diperbarui: 10 November 2026.</p>
+    <p class="text-sm">Terakhir diperbarui: 13 Desember 2026.</p>
   </div>
 </BaseLayout>

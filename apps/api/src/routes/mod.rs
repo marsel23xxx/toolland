@@ -2,6 +2,7 @@ pub mod health;
 pub mod meet;
 pub mod office_to_pdf;
 pub mod pdf_compress;
+pub mod remote;
 pub mod site_check;
 pub mod to_docx;
 pub mod whois;

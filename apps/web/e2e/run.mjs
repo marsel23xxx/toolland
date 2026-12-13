@@ -1,6 +1,7 @@
 // Uji end-to-end di Chrome headless dengan build produksi (pnpm build dulu).
 // Pemakaian: pnpm e2e            -> semua suite
 //            pnpm e2e pdf image  -> suite tertentu
+//            E2E_GREP=remote pnpm e2e server -> hanya tes yang namanya cocok
 import fs from 'node:fs';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
@@ -172,6 +173,7 @@ for (const file of suiteFiles) {
   const { tests } = await import(path.join(HERE, 'suites', file));
   console.log(`\n# ${suite}`);
   for (const t of tests) {
+    if (process.env.E2E_GREP && !new RegExp(process.env.E2E_GREP, 'i').test(t.name)) continue;
     const started = Date.now();
     let h;
     try {

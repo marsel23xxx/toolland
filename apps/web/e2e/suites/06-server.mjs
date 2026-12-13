@@ -263,4 +263,133 @@ export const tests = [
       }
     },
   },
+  {
+    name: 'remote desktop: kode, persetujuan host, layar mengalir, chat, kirim file, putus',
+    path: '/tools/remote-desktop',
+    async run(h) {
+      if (skip) return ['dilewati: TOOLLAND_API_URL tidak diisi'];
+      const { page } = h;
+      // Ganti getDisplayMedia dengan kanvas beranimasi: browser headless tidak bisa memilih layar.
+      await page.evaluate(() => {
+        navigator.mediaDevices.getDisplayMedia = async () => {
+          const c = document.createElement('canvas');
+          c.width = 640;
+          c.height = 360;
+          const g = c.getContext('2d');
+          let i = 0;
+          setInterval(() => {
+            g.fillStyle = `hsl(${(i += 7) % 360} 70% 50%)`;
+            g.fillRect(0, 0, 640, 360);
+          }, 50);
+          return c.captureStream(15);
+        };
+      });
+      expect(await page.$('[data-remote-warning]'), 'peringatan penipuan tidak tampil');
+
+      // Tanpa centang persetujuan, berbagi layar ditolak.
+      expect(
+        await page.$eval('[data-remote-host]', (b) => b.disabled),
+        'tombol bagikan aktif tanpa persetujuan',
+      );
+      await page.click('[data-remote-agree]');
+      await page.click('[data-remote-host]');
+      await page.waitForFunction(
+        () =>
+          /^\d{3} \d{3} \d{3}$/.test(
+            document.querySelector('[data-remote-code]')?.textContent?.trim() ?? '',
+          ),
+        { timeout: 10000 },
+      );
+      const code = (await h.text('[data-remote-code]')).trim();
+
+      const fs = await import('node:fs');
+      const os = await import('node:os');
+      const path = await import('node:path');
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rd-'));
+      const dlDir = path.join(dir, 'dl');
+      fs.mkdirSync(dlDir);
+      const ctx = await h.browser.createBrowserContext({
+        downloadBehavior: { policy: 'allow', downloadPath: dlDir },
+      });
+      try {
+        const viewer = await ctx.newPage();
+        await viewer.goto(`${h.base}/tools/remote-desktop`, { waitUntil: 'networkidle0' });
+        await viewer.waitForFunction(() =>
+          [...document.querySelectorAll('astro-island')].every((i) => !i.hasAttribute('ssr')),
+        );
+        // Kode salah ditolak.
+        await viewer.type('[data-remote-code-input]', '000 000 000');
+        await viewer.type('[data-remote-name]', 'Budi');
+        await viewer.click('[data-remote-join]');
+        await viewer.waitForSelector('[data-remote-ended][data-reason="not-found"]', {
+          timeout: 10000,
+        });
+        await viewer.reload({ waitUntil: 'networkidle0' });
+        await viewer.waitForFunction(() =>
+          [...document.querySelectorAll('astro-island')].every((i) => !i.hasAttribute('ssr')),
+        );
+        await viewer.type('[data-remote-code-input]', code);
+        await viewer.type('[data-remote-name]', 'Budi');
+        await viewer.click('[data-remote-join]');
+        await viewer.waitForSelector('[data-remote-waiting]', { timeout: 10000 });
+
+        await page.waitForSelector('[data-remote-request]', { timeout: 10000 });
+        const req = await h.text('[data-remote-request]');
+        expect(req.includes('Budi'), `nama penonton tidak muncul: ${req}`);
+        await page.click('[data-remote-accept]');
+
+        await page.waitForSelector('[data-remote-watched]', { timeout: 15000 });
+        await viewer.waitForFunction(
+          () => document.querySelector('[data-remote-video]')?.videoWidth > 0,
+          { timeout: 20000 },
+        );
+        const width = await viewer.$eval('[data-remote-video]', (v) => v.videoWidth);
+
+        // Chat dua arah.
+        await viewer.waitForFunction(
+          () => !document.querySelector('[data-remote-chat-input]')?.disabled,
+          {
+            timeout: 15000,
+          },
+        );
+        await viewer.type('[data-remote-chat-input]', 'Halo dari Budi');
+        await viewer.keyboard.press('Enter');
+        await page.waitForFunction(
+          () =>
+            document
+              .querySelector('[data-remote-chat-log]')
+              ?.textContent?.includes('Halo dari Budi'),
+          { timeout: 10000 },
+        );
+
+        // Kirim file host -> penonton (300 KB: lebih dari satu potongan 16 KB).
+        const input = await page.$('[data-remote-file-input]');
+        const file = path.join(dir, 'catatan.bin');
+        fs.writeFileSync(file, Buffer.alloc(300 * 1024, 7));
+        await input.uploadFile(file);
+        await viewer.waitForSelector('[data-remote-download]', { timeout: 20000 });
+        await viewer.click('[data-remote-download]');
+        const saved = path.join(dlDir, 'catatan.bin');
+        for (let i = 0; i < 100 && !fs.existsSync(saved); i++) await h.sleep(100);
+        const buf = fs.readFileSync(saved);
+        const got = { name: 'catatan.bin', size: buf.length, last: buf[buf.length - 1] };
+        expect(
+          got.name === 'catatan.bin' && got.size === 300 * 1024 && got.last === 7,
+          JSON.stringify(got),
+        );
+
+        // Host memutus penonton.
+        await page.click('[data-remote-kick]');
+        await viewer.waitForSelector('[data-remote-ended][data-reason="ended"]', {
+          timeout: 10000,
+        });
+        await page.waitForSelector('[data-remote-hosting]', { timeout: 10000 });
+        fs.rmSync(dir, { recursive: true, force: true });
+        h.problems.length = 0;
+        return [`kode ${code}`, `video ${width}px`, `file ${got.size} B`];
+      } finally {
+        await ctx.close();
+      }
+    },
+  },
 ];

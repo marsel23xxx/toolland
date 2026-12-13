@@ -24,14 +24,14 @@ use crate::{
     state::AppState,
 };
 
-const HELLO_TIMEOUT: Duration = Duration::from_secs(10);
-const IDLE_TIMEOUT: Duration = Duration::from_secs(70);
-const PING_EVERY: Duration = Duration::from_secs(25);
+pub(crate) const HELLO_TIMEOUT: Duration = Duration::from_secs(10);
+pub(crate) const IDLE_TIMEOUT: Duration = Duration::from_secs(70);
+pub(crate) const PING_EVERY: Duration = Duration::from_secs(25);
 /// Pesan per detik per koneksi (ICE candidate datang beruntun saat tersambung).
-const MAX_PER_SECOND: u32 = 60;
-const MAX_MESSAGE: usize = 64 * 1024;
+pub(crate) const MAX_PER_SECOND: u32 = 60;
+pub(crate) const MAX_MESSAGE: usize = 64 * 1024;
 
-fn client_ip(headers: &HeaderMap, ext: &Extensions) -> IpAddr {
+pub(crate) fn client_ip(headers: &HeaderMap, ext: &Extensions) -> IpAddr {
     headers
         .get("x-real-ip")
         .and_then(|v| v.to_str().ok())
@@ -42,7 +42,7 @@ fn client_ip(headers: &HeaderMap, ext: &Extensions) -> IpAddr {
 
 /// Browser selalu mengirim Origin pada WebSocket. Hanya halaman Toolland sendiri (origin sama
 /// dengan Host) atau origin di TOOLLAND_MEET_ORIGINS yang boleh memakai signaling ini.
-fn origin_ok(headers: &HeaderMap, extra: &[String]) -> bool {
+pub(crate) fn origin_ok(headers: &HeaderMap, extra: &[String]) -> bool {
     let Some(origin) = headers.get("origin").and_then(|v| v.to_str().ok()) else {
         // Bukan browser (misalnya tes); tetap kena batas per IP.
         return true;
@@ -76,7 +76,7 @@ pub async fn handler(
         .on_upgrade(move |socket| run(socket, state, ip))
 }
 
-async fn close(socket: &mut WebSocket, reason: &'static str) {
+pub(crate) async fn close(socket: &mut WebSocket, reason: &'static str) {
     let _ = socket
         .send(Message::Close(Some(CloseFrame {
             code: 4000,
